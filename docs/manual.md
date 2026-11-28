@@ -571,7 +571,7 @@ Fill in the meeting row on the **Manage meetings** tab.
 | Zoom | The invitation URL (`https://zoom.us/j/...`) or the meeting number. Empty: it does not join |
 | Delivery route | Cloudflare (usual) or Tailscale. Choose Tailscale to give the viewer URL out in advance (3.4 C) |
 | Minutes before | Start delivering and join Zoom this many minutes early. Default 2 |
-| Stop after silence | If no transcript appears for this many minutes, the meeting is treated as over. Default 10 |
+| Stop after silence | If no transcript appears for this many minutes, the meeting is treated as over. Default 5 |
 | Hard cap | Stop after this many minutes even if sound continues. Default 180 |
 | Planned length | How long the meeting is planned to be, in minutes. When set, it always stops 60 minutes after the planned end (or at the hard cap, if that comes first). Default 0: unknown |
 | Start this meeting automatically | **Only meetings with this ticked run on their own** |
@@ -606,7 +606,7 @@ shows which condition it was.
 |---|---|---|
 | 1. Put out of the meeting | The host pressed "End meeting for all", or removed it | about 10 s |
 | 2. Alone | The participant count at the bottom of the Zoom window has read 1 for 2 minutes, with no meaningful speech in that time | 2 min |
-| 3. Silence | No meaningful speech for the "Stop after silence" minutes. Before the first speech, it waits 15 minutes | default 10 min |
+| 3. Silence | No meaningful speech for the "Stop after silence" minutes. Before the first speech, it waits 15 minutes | default 5 min |
 | 4. Closing words | Speech has stopped for 2 minutes, and an AI model reads the last words as closing the meeting | 2 min |
 | 5. Limit | The hard cap, or 60 minutes after the planned end | as set |
 

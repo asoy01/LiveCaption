@@ -68,7 +68,7 @@ class Meeting:
     zoom: str = ""             # Zoom invitation URL or meeting number. Empty
                                # means it does not join by itself
     lead_min: int = 2          # How many minutes before the start it wakes up
-    silence_min: float = 10.0  # Stop after this much silence
+    silence_min: float = 5.0  # Stop after this much silence
     max_min: int = 180         # Safety limit. It always stops here, even
                                # without silence
     duration_min: int = 0      # The planned length. 0: unknown. When set, it
@@ -159,7 +159,7 @@ def _meeting_from(m: dict) -> Meeting:
         repeat=str(m.get("repeat", "")) if m.get("repeat") in REPEATS else "",
         zoom=str(m.get("zoom", "")).strip(),
         lead_min=int(_num(m.get("lead_min"), 0, 60, 2)),
-        silence_min=_num(m.get("silence_min"), 0.5, 240, 10.0),
+        silence_min=_num(m.get("silence_min"), 0.5, 240, 5.0),
         max_min=int(_num(m.get("max_min"), 5, 24 * 60, 180)),
         duration_min=int(_num(m.get("duration_min"), 0, 24 * 60, 0)),
         auto=bool(m.get("auto", False)),

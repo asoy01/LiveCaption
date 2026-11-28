@@ -151,7 +151,7 @@ class Scheduler:
         # What was done just before. It is shown on the page.
         self.note = ""
         # How to shut down the meeting that is running. It differs per meeting.
-        self._silence_min = 10.0
+        self._silence_min = 5.0
         self._max_min = 180
         # Whether we started the delivery. A delivery a person started is not
         # stopped here.
