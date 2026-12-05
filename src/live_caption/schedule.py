@@ -19,7 +19,7 @@ these shuts the meeting down. The Windows native version is frozen and has only
                                 with no meaningful speech in that time
     3. silence                  no meaningful speech for `silence_min`
                                 (a longer wait before the first one)
-    4. closing words            meaningful speech stopped for 2 minutes, and an
+    4. closing words            meaningful speech stopped for 1 minute, and an
                                 LLM reads the last words as closing the meeting
     5. limit                    `max_min`, or 60 minutes after the planned end
 

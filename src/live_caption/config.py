@@ -461,7 +461,7 @@ SCHEDULE_ALONE_SEC = 120.0
 # End condition 4: after meaningful speech has stopped for this long, ask the
 # LLM whether the last words closed the meeting (`closing.py`). Asked once per
 # pause.
-SCHEDULE_CLOSING_PAUSE_SEC = 120.0
+SCHEDULE_CLOSING_PAUSE_SEC = 60.0
 # End condition 5: with a planned length, shut down this long after the
 # planned end at the latest (or at `max_min`, whichever comes first).
 SCHEDULE_OVERRUN_MIN = 60

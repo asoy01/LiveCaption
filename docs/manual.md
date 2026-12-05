@@ -607,7 +607,7 @@ shows which condition it was.
 | 1. Put out of the meeting | The host pressed "End meeting for all", or removed it | about 10 s |
 | 2. Alone | The participant count at the bottom of the Zoom window has read 1 for 2 minutes, with no meaningful speech in that time | 2 min |
 | 3. Silence | No meaningful speech for the "Stop after silence" minutes. Before the first speech, it waits 15 minutes | default 5 min |
-| 4. Closing words | Speech has stopped for 2 minutes, and an AI model reads the last words as closing the meeting | 2 min |
+| 4. Closing words | Speech has stopped for 1 minute, and an AI model reads the last words as closing the meeting | 1 min |
 | 5. Limit | The hard cap, or 60 minutes after the planned end | as set |
 
 - **Conditions 1, 2 and 4 work only when it runs in Docker.** Windows native
