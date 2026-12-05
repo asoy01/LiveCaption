@@ -533,13 +533,6 @@ CONTROL_BODY = r"""
   #main { container-type: inline-size; }
   #main { --size: calc(clamp(18px, 3.4cqw, 42px) * var(--zoom, 1)); }
 
-  /* In a narrow window, stack the two parts. The divider cannot be dragged. */
-  @media (max-width: 760px) {
-    #split { display: flex; flex-direction: column; }
-    #sep { display: none; }
-    #panel { max-height: 45vh; border-left: 0; border-top: 1px solid var(--line); }
-  }
-
   /* --- The settings panel ------------------------------------------------ */
   #panel {
     overflow-y: auto; scrollbar-width: thin;
@@ -559,6 +552,9 @@ CONTROL_BODY = r"""
   .tabs > .tab {
     flex: 1 1 0; padding: 7px 10px; color: var(--muted); background: transparent;
   }
+  /* Shown only on narrow screens, where captions and controls switch instead
+     of sitting side by side. */
+  #tabCap { display: none; }
   .tabs > .tab:hover { background: var(--hover); }
   .tabs > .tab.on { color: var(--fg); background: var(--bg);
                     border-color: var(--accent); font-weight: 600; }
@@ -586,6 +582,56 @@ CONTROL_BODY = r"""
   }
   body.manage .tabs { flex: 0 0 auto; margin: 12px 16px 0; }
   body.manage #paneMeet { flex: 1 1 auto; min-height: 0; }
+
+  /* --- Narrow screens (phones) --------------------------------------------
+     **Switch between captions and the control tabs instead of stacking.**
+     Stacking `#main` (`flex: 1 1 auto`) above `#panel` let growing captions
+     crush the panel until the controls disappeared, and even a fixed split
+     left too little height for editing meetings on a phone. Putting `#panel`
+     at the top keeps the tab bar in one place across all four tabs and gives
+     the active view the rest of the screen. */
+  @media (max-width: 760px) {
+    header { padding: 8px 12px; gap: 6px 10px; font-size: 13px; }
+    header .pill { font-size: 12px; padding: 2px 8px; }
+    #split { display: flex; flex-direction: column; }
+    #sep { display: none; }
+    #tabCap { display: block; }
+    #panel, body.manage #panel {
+      order: -1;
+      flex: 1 1 0; min-height: 0;
+      display: flex; flex-direction: column;
+      padding: 0; overflow: hidden;
+      border-left: 0; border-top: 0;
+    }
+    .tabs, body.manage .tabs {
+      flex: 0 0 auto; gap: 4px; margin: 0;
+      padding: 8px 10px; border-bottom: 1px solid var(--line);
+    }
+    .tabs > .tab {
+      flex: 1 1 auto; padding: 7px 6px; font-size: 13px;
+      line-height: 1.25; text-align: center;
+    }
+    #paneRun, #paneSet {
+      flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: thin;
+      padding: 12px 12px 24px;
+    }
+    #paneMeet { flex: 1 1 0; min-height: 0; }
+    body:not(.show-cap) #main { display: none; }
+    body.show-cap #panel, body.manage.show-cap #panel {
+      flex: 0 0 auto; overflow: visible;
+    }
+    body.show-cap #panel > div:not(.tabs) { display: none; }
+    /* Keep the remembered control tab unselected visually while captions are
+       active; widening the window brings its `.on` highlight straight back. */
+    body.show-cap .tabs > .tab:not(#tabCap).on {
+      color: var(--muted); background: transparent;
+      border-color: var(--line2); font-weight: 400;
+    }
+    body.show-cap #main {
+      display: flex; flex: 1 1 0; min-height: 0;
+      padding: 12px 14px 18px;
+    }
+  }
 
   /* The list of records. **Its height is fixed, and it scrolls inside.**
      Running unattended piles up several records a day, so an unbounded list
@@ -853,6 +899,7 @@ CONTROL_BODY = r"""
        leave alone.** With twelve headings in one column, it was impossible to
        tell which ones are needed during a meeting (reported 2026-09-20). -->
   <div class="tabs">
+    <button class="tab" id="tabCap">字幕</button>
     <button class="tab on" id="tabRun">この会議</button>
     <button class="tab" id="tabMeet">会議の管理</button>
     <button class="tab" id="tabSet">設定</button>
@@ -1257,7 +1304,14 @@ __FEED_JS__
     meet: [$("tabMeet"), $("paneMeet")],
     set:  [$("tabSet"),  $("paneSet")],
   };
+  const tabCap = $("tabCap");
   const meetFrame = $("meetFrame");
+  function setMobileCap(on) {
+    document.body.classList.toggle("show-cap", on);
+    tabCap.classList.toggle("on", on);
+    localStorage.setItem("mobileCap", on ? "1" : "0");
+    if (on) { scrollDown(); requestAnimationFrame(scrollDown); }
+  }
   function showTab(which) {
     if (!TABS[which]) { which = "run"; }
     Object.keys(TABS).forEach((k) => {
@@ -1275,9 +1329,14 @@ __FEED_JS__
     localStorage.setItem("panelTab", which);
   }
   Object.keys(TABS).forEach((k) => {
-    TABS[k][0].addEventListener("click", () => showTab(k));
+    TABS[k][0].addEventListener("click", () => {
+      setMobileCap(false);
+      showTab(k);
+    });
   });
+  tabCap.addEventListener("click", () => setMobileCap(true));
   showTab(localStorage.getItem("panelTab") || "run");
+  setMobileCap(localStorage.getItem("mobileCap") === "1");
 
   async function post(path, body) {
     const res = await fetch(path, {
@@ -2287,6 +2346,9 @@ __COPY_JS__
     document.getElementById("panel").remove();
     sep.remove();
     split.style.setProperty("--right", "0px");
+    // On a narrow screen `#main` is hidden while a control tab is active.
+    // Show it again so the shutdown message is visible.
+    document.body.classList.add("show-cap");
     main.innerHTML =
       '<div style="margin:auto;text-align:center;color:var(--ja);font-size:20px;line-height:1.9">'
       + "字幕アプリを終了した。<br>このタブは閉じてよい。"

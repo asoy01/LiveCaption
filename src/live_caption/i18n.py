@@ -566,6 +566,7 @@ EN: dict[str, str] = {
     "訳す前の言葉を、訳文の上に小さく出す":
         "Show the words as spoken, small, above each translation",
     " 語": " terms",
+    "字幕": "Captions",
     "開始": "Start",
     "停止": "Stop",
     "終了": "Quit",

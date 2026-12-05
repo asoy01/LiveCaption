@@ -86,6 +86,16 @@ BODY = """</style>
   #msg.ng { color: var(--ng); }
   .back { font-size: 13px; margin-top: 22px; }
   .back a { color: var(--accent); }
+  @media (max-width: 560px) {
+    .wrap { padding: 12px 12px 28px; }
+    .card { padding: 12px; }
+    .grid { grid-template-columns: 1fr; gap: 4px 0; }
+    .grid > label:not(.opt) { justify-self: start; margin-top: 6px; }
+    .grid > label:not(.opt):first-child { margin-top: 0; }
+    .urlline .tag { width: auto; }
+    .urlline .url { flex: 1 1 100%; }
+    .hostwarn { margin-left: 0; }
+  }
 </style>
 </head>
 <body>
